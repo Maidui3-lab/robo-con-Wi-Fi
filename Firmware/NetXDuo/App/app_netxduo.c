@@ -35,6 +35,9 @@
 #include "cy_wcm.h"
 #include "cy_network_mw_core.h"
 #include "whd_types.h"
+
+#include "main.h"
+#include "gpio.h"
 /* USER CODE END Includes */
 
 /* Private typedef -----------------------------------------------------------*/
@@ -207,16 +210,30 @@ void application_start(ULONG id)
 
     config.interface = CY_WCM_INTERFACE_TYPE_STA;
     cy_wcm_scan_filter_t scan_filter;
-    printf("in wcm init\n");
+
+    HAL_GPIO_WritePin(LEDWL_GPIO_Port, LEDWL_Pin, GPIO_PIN_RESET);
+
+    printf("in wcm init\n\n");
     result = cy_wcm_init(&config);
-    printf("out wcm init\n");
+    printf("out wcm init\n\n");
+
+    printf("CY_RTOS_TIMEOUT         ->  0x%lx\n", CY_RTOS_TIMEOUT);
+    printf("CY_RTOS_NO_MEMORY       ->  0x%lx\n", CY_RTOS_NO_MEMORY);
+    printf("CY_RTOS_GENERAL_ERROR   ->  0x%lx\n", CY_RTOS_GENERAL_ERROR);
+    printf("CY_RTOS_BAD_PARAM       ->  0x%lx\n", CY_RTOS_BAD_PARAM);
+    printf("CY_RTOS_ALIGNMENT_ERROR ->  0x%lx\n", CY_RTOS_ALIGNMENT_ERROR);
+    printf("CY_RTOS_UNSUPPORTED     ->  0x%lx\n", CY_RTOS_UNSUPPORTED);
+    printf("CY_RTOS_QUEUE_FULL      ->  0x%lx\n", CY_RTOS_QUEUE_FULL);
+    printf("CY_RTOS_QUEUE_EMPTY     ->  0x%lx\n", CY_RTOS_QUEUE_EMPTY);
 
     if (result != CY_RSLT_SUCCESS)
     {
         printf("Error initializing WCM\n");
+        HAL_GPIO_WritePin(LEDWL_GPIO_Port, LEDWL_Pin, GPIO_PIN_SET);
         return;
     }else{
         printf("Success initializing WCM\n");
+        HAL_GPIO_WritePin(LEDWL_GPIO_Port, LEDWL_Pin, GPIO_PIN_RESET);
     }
     scan_filter.mode = CY_WCM_SCAN_FILTER_TYPE_SSID;
     memcpy(scan_filter.param.SSID, WIFI_SSID, strlen(WIFI_SSID) + 1);

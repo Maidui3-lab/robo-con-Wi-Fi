@@ -8,7 +8,7 @@
 //
 #include "app/robo-con.h"
 
-// #define PACKET_TRANSMIT_PROGRAM_BY_THREAD_ENABLE
+#define PACKET_TRANSMIT_PROGRAM_BY_THREAD_ENABLE
 
 #define CDC_MAX_TRANSPORT_SIZE 512
 
@@ -18,7 +18,7 @@ __attribute__RAM_D1__BSS__ uint8_t TX_Buffer_0[USB_TX_BUFFER_SIZE];
 __attribute__RAM_D1__BSS__ uint8_t TX_Buffer_1[USB_TX_BUFFER_SIZE];
 __attribute__RAM_D1__BSS__ uint8_t RX_Buffer[USB_RX_BUFFER_SIZE];
 
-__attribute__RAM_D2__ uint8_t ex_tx[] = "SETUP CDC Thread\r\n";
+__attribute__RAM_D2__ uint8_t ex_tx[] = "SETUP CDC\n";
 
 uint16_t Buffer_len;
 bool Tramsmit_request;
@@ -71,6 +71,7 @@ UINT cdc_init(VOID *memory_ptr) {
   return CDC_SUCCSES;
 }
 
+#ifdef PACKET_TRANSMIT_PROGRAM_BY_THREAD_ENABLE
 void CDC_thread(ULONG thred_input) {
   while (1) {
     __enable_irq();
@@ -78,21 +79,21 @@ void CDC_thread(ULONG thred_input) {
     HAL_GPIO_TogglePin(LEDUSB_GPIO_Port, LEDUSB_Pin);
 
     if (Tramsmit_request && tx_cplt) {
+      tx_cplt          = false;
+      Tramsmit_request = false;
       if (select_buffer) {
         HAL_UART_Transmit_DMA(&huart1, TX_Buffer_1, Buffer_len);
       } else {
         HAL_UART_Transmit_DMA(&huart1, TX_Buffer_0, Buffer_len);
       }
-
       select_buffer    = !select_buffer;
       Buffer_len       = 0;
-      tx_cplt          = false;
-      Tramsmit_request = false;
     }
 
     tx_thread_sleep(50);
   };
 }
+#endif
 
 int _write(int file, char *ptr, int len) {
   __disable_irq();
@@ -136,5 +137,8 @@ void print_tim_nvic_100ms() {
     select_buffer    = !select_buffer;
     Buffer_len       = 0;
   }
+}
+#else
+void print_tim_nvic_100ms() {
 }
 #endif
