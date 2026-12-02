@@ -68,7 +68,7 @@
 #define CYBSP_WIFI_HOST_WAKE      NC
 
 /*----------   -----------*/
-#define CYHAL_ISR_PRIORITY_DEFAULT      2
+#define CYHAL_ISR_PRIORITY_DEFAULT      7
 
 /*----------   -----------*/
 #define SDMMC_CLK_FREQ_OVERRIDE      0
