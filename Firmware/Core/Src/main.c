@@ -55,6 +55,10 @@
 
 /* USER CODE BEGIN PV */
 
+SD_HandleTypeDef hsd1;
+
+UART_HandleTypeDef huart2;
+
 /* USER CODE END PV */
 
 /* Private function prototypes -----------------------------------------------*/
